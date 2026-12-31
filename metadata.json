@@ -1,0 +1,6 @@
+{
+  "name": "Block Blitz: Combo Puzzle",
+  "description": "Endless block puzzle with combos, power-ups & ranks. Drag, clear & climb!",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

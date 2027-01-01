@@ -11,4 +11,5 @@ app/build/
 .cxx
 .env
 debug.keystore
+*.jks
 .android-preview/

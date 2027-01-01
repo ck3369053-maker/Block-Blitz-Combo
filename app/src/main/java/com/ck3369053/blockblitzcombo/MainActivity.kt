@@ -5,6 +5,11 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -64,9 +69,36 @@ private fun BlockBlitzApp(appContainer: AppContainer) {
     BlockBlitzTheme(activeTheme = preferences.activeTheme) {
         NavHost(
             navController = navController,
-            startDestination = Routes.SPLASH
+            startDestination = Routes.SPLASH,
+            enterTransition = {
+                fadeIn(animationSpec = tween(260)) + slideInHorizontally(
+                    animationSpec = tween(260),
+                    initialOffsetX = { it / 8 }
+                )
+            },
+            exitTransition = {
+                fadeOut(animationSpec = tween(220)) + slideOutHorizontally(
+                    animationSpec = tween(220),
+                    targetOffsetX = { -it / 10 }
+                )
+            },
+            popEnterTransition = {
+                fadeIn(animationSpec = tween(240)) + slideInHorizontally(
+                    animationSpec = tween(240),
+                    initialOffsetX = { -it / 10 }
+                )
+            },
+            popExitTransition = {
+                fadeOut(animationSpec = tween(220)) + slideOutHorizontally(
+                    animationSpec = tween(220),
+                    targetOffsetX = { it / 8 }
+                )
+            }
         ) {
-            composable(Routes.SPLASH) {
+            composable(
+                route = Routes.SPLASH,
+                exitTransition = { fadeOut(animationSpec = tween(320)) }
+            ) {
                 SplashScreen(
                     onFinished = {
                         navController.navigate(Routes.MENU) {
@@ -85,6 +117,7 @@ private fun BlockBlitzApp(appContainer: AppContainer) {
                     onOpenThemes = { navController.navigate(Routes.THEMES) },
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                     onClaimDailyMission = mainViewModel::claimDailyMission,
+                    onGrantBonusPowerUp = mainViewModel::grantPowerUp,
                     onShowMessage = { msg ->
                         Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                     }

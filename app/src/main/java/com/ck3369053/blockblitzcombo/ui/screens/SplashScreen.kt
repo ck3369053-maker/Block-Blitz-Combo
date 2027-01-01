@@ -52,11 +52,11 @@ fun SplashScreen(onFinished: () -> Unit) {
             targetValue = 1f,
             animationSpec = spring(
                 dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessLow
+                stiffness = Spring.StiffnessMediumLow
             )
         )
-        contentAlpha.animateTo(1f, tween(300, easing = FastOutSlowInEasing))
-        delay(800L)
+        contentAlpha.animateTo(1f, tween(280, easing = FastOutSlowInEasing))
+        delay(850L)
         onFinished()
     }
 

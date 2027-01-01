@@ -24,6 +24,7 @@
     <string name="daily_reward_label">Reward: 100 Coins + 1 Power-Up</string>
     <string name="daily_claim">Claim Reward</string>
     <string name="daily_claim_2x">Watch Ad → 2× Reward</string>
+    <string name="daily_bonus_powerup_ad">Watch Ad → +1 %1$s</string>
     <string name="daily_claimed">Claimed Today!</string>
 
     <string name="game_score_label">SCORE</string>
@@ -50,6 +51,7 @@
     <string name="dialog_retry">Retry</string>
     <string name="dialog_watch_ad_revive">Watch Ad → Revive</string>
     <string name="dialog_revive_subtitle">Clears bottom 2 rows &amp; continues</string>
+    <string name="dialog_revive_used">Revive used this game</string>
     <string name="dialog_share_score">Share Score</string>
     <string name="dialog_ad_loading">Loading Ad…</string>
     <string name="dialog_ad_unavailable">Ad isn\'t ready right now. Please try again in a moment.</string>
@@ -88,6 +90,7 @@
     <string name="settings_ad_mode_desc">Using Google sample ad unit IDs for safe development</string>
     <string name="settings_about_section">About</string>
     <string name="settings_about_version">Version 1.0 · Endless Rank Mode</string>
+    <string name="settings_about_credits">Crafted with Kotlin, Jetpack Compose &amp; Material 3. Fonts: Fredoka &amp; Plus Jakarta Sans.</string>
     <string name="settings_offline_note">100% offline local storage · No account required</string>
 
     <string name="privacy_title">Privacy Policy</string>

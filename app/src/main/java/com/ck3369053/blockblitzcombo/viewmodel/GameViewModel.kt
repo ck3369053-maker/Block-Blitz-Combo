@@ -83,7 +83,8 @@ data class GameUiState(
     val showConfetti: Boolean = false,
     val confettiToken: Long = 0L,
     val milestoneDialog: MilestoneDialog? = null,
-    val statusMessage: String? = null
+    val statusMessage: String? = null,
+    val hasRevivedThisGame: Boolean = false
 ) {
     fun powerUpCount(type: PowerUpType): Int = when (type) {
         PowerUpType.BOMB -> bombCount
@@ -146,7 +147,8 @@ class GameViewModel(
                 rainbowCount = prefs.rainbowCount,
                 clearRowsCount = prefs.clearRowsCount,
                 activePowerUpMode = null,
-                phase = GamePhase.Playing
+                phase = GamePhase.Playing,
+                hasRevivedThisGame = false
             )
             trackDailyMission(DailyMissionType.PLAY_3_GAMES, delta = 1)
         }
@@ -423,12 +425,30 @@ class GameViewModel(
         }
 
         if (isGameOver) {
-            feedbackManager.onGameOver()
+            val achievedNewBest = _uiState.value.isNewBest
+            if (achievedNewBest) {
+                feedbackManager.onCelebration()
+            } else {
+                feedbackManager.onGameOver()
+            }
+            val cToken = if (achievedNewBest) confettiCounter++ else _uiState.value.confettiToken
             viewModelScope.launch {
                 preferencesRepository.updateHighScore(newScore)
                 val totalOver = preferencesRepository.incrementGameOvers()
                 val shouldShowAd = totalOver % 3 == 0
-                _uiState.update { it.copy(phase = GamePhase.GameOver(shouldShowInterstitial = shouldShowAd)) }
+                _uiState.update {
+                    it.copy(
+                        phase = GamePhase.GameOver(shouldShowInterstitial = shouldShowAd),
+                        showConfetti = if (achievedNewBest) true else it.showConfetti,
+                        confettiToken = cToken
+                    )
+                }
+                if (achievedNewBest) {
+                    delay(2800L)
+                    _uiState.update { st ->
+                        if (st.confettiToken == cToken) st.copy(showConfetti = false) else st
+                    }
+                }
             }
         }
 
@@ -586,6 +606,7 @@ class GameViewModel(
      */
     fun reviveClearBottomTwo() {
         val current = _uiState.value
+        if (current.hasRevivedThisGame) return
         val res = current.grid.clearBottomTwoRows()
         val clearToken = clearCounter++
         val fx = res.clearedCells.map { pos ->
@@ -608,6 +629,7 @@ class GameViewModel(
                 grid = res.newGrid,
                 tray = refreshedTray,
                 phase = GamePhase.Playing,
+                hasRevivedThisGame = true,
                 clearingCells = state.clearingCells + fx,
                 statusMessage = "Revived! Bottom 2 rows cleared!"
             )

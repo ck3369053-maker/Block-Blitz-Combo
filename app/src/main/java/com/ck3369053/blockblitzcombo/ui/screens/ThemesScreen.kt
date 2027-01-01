@@ -1,5 +1,8 @@
 package com.ck3369053.blockblitzcombo.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,9 +36,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -108,10 +114,15 @@ fun ThemesScreen(
                     color = TextSecondary
                 )
 
-                BlockThemeId.entries.forEach { themeId ->
+                BlockThemeId.entries.forEachIndexed { index, themeId ->
                     val themePalette = paletteFor(themeId)
                     val isUnlocked = themeId in unlockedThemes || highScore >= themeId.unlockScore
                     val isEquipped = themeId == activeTheme
+                    val cardReveal = remember { Animatable(0f) }
+                    LaunchedEffect(Unit) {
+                        kotlinx.coroutines.delay(index * 45L)
+                        cardReveal.animateTo(1f, tween(300, easing = FastOutSlowInEasing))
+                    }
 
                     Surface(
                         shape = RoundedCornerShape(22.dp),
@@ -122,6 +133,10 @@ fun ThemesScreen(
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
+                            .graphicsLayer {
+                                alpha = cardReveal.value
+                                translationY = (1f - cardReveal.value) * 24f
+                            }
                             .clip(RoundedCornerShape(22.dp))
                             .testTag("theme_card_${themeId.storageKey}")
                             .then(

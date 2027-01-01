@@ -1,6 +1,9 @@
 package com.ck3369053.blockblitzcombo.ui.screens
 
 import android.app.Activity
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,12 +44,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -64,11 +70,14 @@ import com.ck3369053.blockblitzcombo.ads.AdManager
 import com.ck3369053.blockblitzcombo.data.AppPreferences
 import com.ck3369053.blockblitzcombo.game.DailyMissionDefinition
 import com.ck3369053.blockblitzcombo.game.PlayerRank
+import com.ck3369053.blockblitzcombo.game.PowerUpType
 import com.ck3369053.blockblitzcombo.ui.components.ArcadeBackground
 import com.ck3369053.blockblitzcombo.ui.theme.LocalGameTheme
 import com.ck3369053.blockblitzcombo.ui.theme.TextMuted
 import com.ck3369053.blockblitzcombo.ui.theme.TextPrimary
 import com.ck3369053.blockblitzcombo.ui.theme.TextSecondary
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun MainMenuScreen(
@@ -79,6 +88,7 @@ fun MainMenuScreen(
     onOpenThemes: () -> Unit,
     onOpenSettings: () -> Unit,
     onClaimDailyMission: (multiplier: Int) -> Unit,
+    onGrantBonusPowerUp: (PowerUpType) -> Unit,
     onShowMessage: (String) -> Unit
 ) {
     val palette = LocalGameTheme.current
@@ -92,6 +102,27 @@ fun MainMenuScreen(
 
     val missionComplete = preferences.missionProgress >= dailyMission.target
     val adUnavailableText = stringResource(R.string.dialog_ad_unavailable)
+
+    val heroAnim = remember { Animatable(0f) }
+    val cardAnim = remember { Animatable(0f) }
+    val ctaAnim = remember { Animatable(0f) }
+    val secondaryAnim = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        launch { heroAnim.animateTo(1f, tween(340, easing = FastOutSlowInEasing)) }
+        launch {
+            delay(70L)
+            cardAnim.animateTo(1f, tween(340, easing = FastOutSlowInEasing))
+        }
+        launch {
+            delay(140L)
+            ctaAnim.animateTo(1f, tween(340, easing = FastOutSlowInEasing))
+        }
+        launch {
+            delay(200L)
+            secondaryAnim.animateTo(1f, tween(340, easing = FastOutSlowInEasing))
+        }
+    }
 
     ArcadeBackground {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -141,92 +172,119 @@ fun MainMenuScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     // Hero Logo & Title
-                    Box(
-                        modifier = Modifier
-                            .size(96.dp)
-                            .shadow(16.dp, RoundedCornerShape(24.dp), ambientColor = palette.primaryAccent, spotColor = palette.secondaryAccent)
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(palette.surface)
-                            .border(2.dp, palette.border, RoundedCornerShape(24.dp))
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.graphicsLayer {
+                            alpha = heroAnim.value
+                            translationY = (1f - heroAnim.value) * 28f
+                        }
                     ) {
-                        AsyncImage(
-                            model = R.drawable.img_combo_blitz_icon_1798694776658,
-                            contentDescription = stringResource(R.string.cd_game_logo),
-                            placeholder = previewPainter,
-                            error = previewPainter,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.Bottom
-                    ) {
-                        Text(
-                            text = stringResource(R.string.menu_title_block),
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = palette.primaryAccent
-                        )
-                        Text(
-                            text = stringResource(R.string.menu_title_blitz),
-                            style = MaterialTheme.typography.displayMedium,
-                            color = palette.tertiaryAccent
-                        )
-                    }
-
-                    Text(
-                        text = stringResource(R.string.menu_subtitle),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TextSecondary,
-                        fontWeight = FontWeight.SemiBold
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Surface(
-                        shape = RoundedCornerShape(999.dp),
-                        color = palette.surfaceHigh,
-                        border = BorderStroke(1.dp, palette.border)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(96.dp)
+                                .shadow(16.dp, RoundedCornerShape(24.dp), ambientColor = palette.primaryAccent, spotColor = palette.secondaryAccent)
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(palette.surface)
+                                .border(2.dp, palette.border, RoundedCornerShape(24.dp))
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.AutoAwesome,
-                                contentDescription = null,
-                                tint = palette.primaryAccent,
-                                modifier = Modifier.size(15.dp)
+                            AsyncImage(
+                                model = R.drawable.img_combo_blitz_icon_1798694776658,
+                                contentDescription = stringResource(R.string.cd_game_logo),
+                                placeholder = previewPainter,
+                                error = previewPainter,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Bottom
+                        ) {
+                            Text(
+                                text = stringResource(R.string.menu_title_block),
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = palette.primaryAccent
                             )
                             Text(
-                                text = "Best Rank: ${rank.title}  ·  ${preferences.activeTheme.displayName}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = TextSecondary
+                                text = stringResource(R.string.menu_title_blitz),
+                                style = MaterialTheme.typography.displayMedium,
+                                color = palette.tertiaryAccent
                             )
+                        }
+
+                        Text(
+                            text = stringResource(R.string.menu_subtitle),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextSecondary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = palette.surfaceHigh,
+                            border = BorderStroke(1.dp, palette.border)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = palette.primaryAccent,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Text(
+                                    text = "Rank: ${rank.title}  ·  Best: ${preferences.highScore}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = TextPrimary
+                                )
+                            }
                         }
                     }
 
                     Spacer(modifier = Modifier.height(18.dp))
 
                     // Daily Challenge Mission Card
-                    DailyMissionCard(
-                        mission = dailyMission,
-                        progress = preferences.missionProgress,
-                        isClaimed = preferences.missionClaimed,
-                        isComplete = missionComplete,
-                        onClaim = { onClaimDailyMission(1) },
-                        onClaimDoubleWithAd = {
-                            adManager.showRewardedAd(
-                                activity = activity,
-                                onRewardEarned = { onClaimDailyMission(2) },
-                                onUnavailable = { msg -> onShowMessage(msg.ifBlank { adUnavailableText }) }
-                            )
-                        }
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer {
+                                alpha = cardAnim.value
+                                translationY = (1f - cardAnim.value) * 32f
+                            }
+                    ) {
+                        DailyMissionCard(
+                            mission = dailyMission,
+                            progress = preferences.missionProgress,
+                            isClaimed = preferences.missionClaimed,
+                            isComplete = missionComplete,
+                            onClaim = { onClaimDailyMission(1) },
+                            onClaimDoubleWithAd = {
+                                adManager.showRewardedAd(
+                                    activity = activity,
+                                    onRewardEarned = { onClaimDailyMission(2) },
+                                    onUnavailable = { msg -> onShowMessage(msg.ifBlank { adUnavailableText }) }
+                                )
+                            },
+                            onBonusPowerUpWithAd = {
+                                adManager.showRewardedAd(
+                                    activity = activity,
+                                    onRewardEarned = {
+                                        onGrantBonusPowerUp(dailyMission.powerUpReward)
+                                        onShowMessage("+1 ${dailyMission.powerUpReward.label} earned!")
+                                    },
+                                    onUnavailable = { msg -> onShowMessage(msg.ifBlank { adUnavailableText }) }
+                                )
+                            }
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(18.dp))
 
@@ -235,6 +293,13 @@ fun MainMenuScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(68.dp)
+                            .graphicsLayer {
+                                alpha = ctaAnim.value
+                                val s = 0.94f + 0.06f * ctaAnim.value
+                                scaleX = s
+                                scaleY = s
+                                translationY = (1f - ctaAnim.value) * 26f
+                            }
                             .shadow(14.dp, RoundedCornerShape(20.dp))
                             .clip(RoundedCornerShape(20.dp))
                             .background(
@@ -271,7 +336,12 @@ fun MainMenuScreen(
 
                     // Secondary actions row: Themes & Settings
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer {
+                                alpha = secondaryAnim.value
+                                translationY = (1f - secondaryAnim.value) * 24f
+                            },
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         MenuSecondaryButton(
@@ -319,7 +389,8 @@ private fun DailyMissionCard(
     isClaimed: Boolean,
     isComplete: Boolean,
     onClaim: () -> Unit,
-    onClaimDoubleWithAd: () -> Unit
+    onClaimDoubleWithAd: () -> Unit,
+    onBonusPowerUpWithAd: () -> Unit
 ) {
     val palette = LocalGameTheme.current
     val frac = (progress.toFloat() / mission.target.coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -459,7 +530,7 @@ private fun DailyMissionCard(
                     }
                 }
             } else {
-                // Allow reward boost shortcut to preview daily ad placement
+                // Optional bonus power-up ad without falsely claiming today's mission early
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
@@ -471,7 +542,7 @@ private fun DailyMissionCard(
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
                             .testTag("daily_boost_ad_button")
-                            .clickable(onClick = onClaimDoubleWithAd)
+                            .clickable(onClick = onBonusPowerUpWithAd)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -485,7 +556,7 @@ private fun DailyMissionCard(
                                 modifier = Modifier.size(15.dp)
                             )
                             Text(
-                                text = stringResource(R.string.daily_claim_2x),
+                                text = stringResource(R.string.daily_bonus_powerup_ad, mission.powerUpReward.label),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = TextPrimary
                             )

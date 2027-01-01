@@ -5,9 +5,13 @@ import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -73,7 +77,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -643,6 +649,9 @@ fun GameScreen(
                             ) {
                                 if (!isHiddenInTray) {
                                     val fits = state.grid.canFitAnywhere(trayBlock.shape)
+                                    val isMystery = trayBlock.shape.isMystery
+                                    val sparklePhase = if (isMystery) rememberSparklePhase() else 0f
+
                                     Canvas(
                                         modifier = Modifier
                                             .fillMaxSize()
@@ -656,7 +665,24 @@ fun GameScreen(
                                             x = (size.width - s.cols * maxCell) / 2f,
                                             y = (size.height - s.rows * maxCell) / 2f
                                         )
+                                        if (isMystery) {
+                                            val glowCenter = Offset(origin.x + maxCell / 2f, origin.y + maxCell / 2f)
+                                            drawCircle(
+                                                color = Color(0xFFFFD54F).copy(alpha = 0.22f + 0.24f * sparklePhase),
+                                                radius = maxCell * (0.72f + 0.16f * sparklePhase),
+                                                center = glowCenter
+                                            )
+                                        }
                                         drawShapePreview(s, origin, maxCell, palette)
+                                        if (isMystery) {
+                                            val starAlpha = 0.45f + 0.55f * sparklePhase
+                                            val r1 = maxCell * (0.14f + 0.08f * sparklePhase)
+                                            val r2 = maxCell * (0.18f - 0.07f * sparklePhase)
+                                            val p1 = Offset(origin.x + maxCell * 0.92f, origin.y + maxCell * 0.10f)
+                                            val p2 = Offset(origin.x + maxCell * 0.08f, origin.y + maxCell * 0.88f)
+                                            drawSparkleStar(p1, r1, Color(0xFFFFF7D1).copy(alpha = starAlpha))
+                                            drawSparkleStar(p2, r2, Color(0xFFFFE082).copy(alpha = 1f - 0.4f * sparklePhase))
+                                        }
                                     }
                                 }
                             }
@@ -789,6 +815,8 @@ fun GameScreen(
             when (val phase = state.phase) {
                 GamePhase.Playing -> Unit
                 GamePhase.Paused -> PauseDialog(
+                    score = state.score,
+                    highScore = state.highScore,
                     onResume = { viewModel.resume() },
                     onRestart = { viewModel.startNewGame() },
                     onThemes = onNavigateThemes,
@@ -802,6 +830,7 @@ fun GameScreen(
                     linesCleared = state.totalLinesCleared,
                     bestCombo = state.bestComboStreak,
                     precisionCount = state.precisionCount,
+                    canRevive = !state.hasRevivedThisGame,
                     onRetry = {
                         if (phase.shouldShowInterstitial) {
                             adManager.showInterstitialIfReady(activity) { viewModel.startNewGame() }
@@ -1325,3 +1354,36 @@ private fun FloatingScorePopup(
         }
     }
 }
+
+@Composable
+private fun rememberSparklePhase(): Float {
+    val transition = rememberInfiniteTransition(label = "mystery_sparkle")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1100, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "mystery_pulse"
+    )
+    return phase
+}
+
+private fun DrawScope.drawSparkleStar(center: Offset, radius: Float, color: Color) {
+    if (radius <= 0.5f) return
+    val inner = radius * 0.28f
+    val path = Path().apply {
+        moveTo(center.x, center.y - radius)
+        lineTo(center.x + inner, center.y - inner)
+        lineTo(center.x + radius, center.y)
+        lineTo(center.x + inner, center.y + inner)
+        lineTo(center.x, center.y + radius)
+        lineTo(center.x - inner, center.y + inner)
+        lineTo(center.x - radius, center.y)
+        lineTo(center.x - inner, center.y - inner)
+        close()
+    }
+    drawPath(path = path, color = color)
+}
+

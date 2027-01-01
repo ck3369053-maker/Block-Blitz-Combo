@@ -1,5 +1,9 @@
 package com.ck3369053.blockblitzcombo.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,11 +40,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +66,7 @@ import com.ck3369053.blockblitzcombo.viewmodel.MilestoneDialog
 @Composable
 private fun ModalBackdrop(
     onDismiss: (() -> Unit)? = null,
+    cardModifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
     val palette = LocalGameTheme.current
@@ -74,7 +82,7 @@ private fun ModalBackdrop(
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            modifier = Modifier
+            modifier = cardModifier
                 .fillMaxWidth()
                 .widthIn(max = 370.dp)
                 .clickable(enabled = false, onClick = {}),
@@ -95,19 +103,79 @@ private fun ModalBackdrop(
 
 @Composable
 fun PauseDialog(
+    score: Int,
+    highScore: Int,
     onResume: () -> Unit,
     onRestart: () -> Unit,
     onThemes: () -> Unit,
     onMainMenu: () -> Unit
 ) {
     val palette = LocalGameTheme.current
-    ModalBackdrop(onDismiss = onResume) {
+    val popScale = remember { Animatable(0.9f) }
+    LaunchedEffect(Unit) {
+        popScale.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+        )
+    }
+
+    ModalBackdrop(
+        onDismiss = onResume,
+        cardModifier = Modifier.graphicsLayer {
+            scaleX = popScale.value
+            scaleY = popScale.value
+        }
+    ) {
         Text(
             text = stringResource(R.string.dialog_paused_title),
             style = MaterialTheme.typography.headlineLarge,
             color = TextPrimary
         )
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = palette.surfaceHigh,
+            border = BorderStroke(1.dp, palette.border),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        stringResource(R.string.game_score_label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextMuted
+                    )
+                    Text(
+                        score.toString(),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = palette.primaryAccent,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        stringResource(R.string.game_best_label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextMuted
+                    )
+                    Text(
+                        highScore.toString(),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = palette.tertiaryAccent,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
 
         Button(
             onClick = onResume,
@@ -185,14 +253,35 @@ fun GameOverDialog(
     linesCleared: Int,
     bestCombo: Int,
     precisionCount: Int,
+    canRevive: Boolean,
     onRetry: () -> Unit,
     onWatchAdRevive: () -> Unit,
     onShareScore: () -> Unit,
     onMainMenu: () -> Unit
 ) {
     val palette = LocalGameTheme.current
+    val shakeX = remember { Animatable(0f) }
+    val popScale = remember { Animatable(0.88f) }
 
-    ModalBackdrop {
+    LaunchedEffect(Unit) {
+        popScale.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+        )
+        if (!isNewBest) {
+            listOf(16f, -14f, 10f, -8f, 4f, 0f).forEach { target ->
+                shakeX.animateTo(target, tween(durationMillis = 48))
+            }
+        }
+    }
+
+    ModalBackdrop(
+        cardModifier = Modifier.graphicsLayer {
+            translationX = shakeX.value
+            scaleX = popScale.value
+            scaleY = popScale.value
+        }
+    ) {
         Icon(
             imageVector = if (isNewBest) Icons.Rounded.EmojiEvents else Icons.Rounded.LocalFireDepartment,
             contentDescription = null,
@@ -266,34 +355,51 @@ fun GameOverDialog(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Rewarded Ad Revive button
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(58.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Brush.horizontalGradient(listOf(palette.secondaryAccent, palette.tertiaryAccent)))
-                .testTag("watch_ad_revive_button")
-                .clickable(onClick = onWatchAdRevive),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(Icons.Rounded.OndemandVideo, contentDescription = null, tint = palette.bgDeep, modifier = Modifier.size(20.dp))
+        // Rewarded Ad Revive button (once per game)
+        if (canRevive) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(58.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Brush.horizontalGradient(listOf(palette.secondaryAccent, palette.tertiaryAccent)))
+                    .testTag("watch_ad_revive_button")
+                    .clickable(onClick = onWatchAdRevive),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(Icons.Rounded.OndemandVideo, contentDescription = null, tint = palette.bgDeep, modifier = Modifier.size(20.dp))
+                        Text(
+                            stringResource(R.string.dialog_watch_ad_revive),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = palette.bgDeep,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     Text(
-                        stringResource(R.string.dialog_watch_ad_revive),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = palette.bgDeep,
-                        fontWeight = FontWeight.Bold
+                        stringResource(R.string.dialog_revive_subtitle),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.bgDeep.copy(alpha = 0.85f)
                     )
                 }
+            }
+        } else {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = palette.surfaceHigh.copy(alpha = 0.55f),
+                border = BorderStroke(1.dp, palette.border),
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Text(
-                    stringResource(R.string.dialog_revive_subtitle),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = palette.bgDeep.copy(alpha = 0.85f)
+                    text = stringResource(R.string.dialog_revive_used),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TextMuted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(vertical = 10.dp)
                 )
             }
         }

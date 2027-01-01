@@ -392,6 +392,11 @@ fun SettingsScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextMuted
                             )
+                            Text(
+                                text = stringResource(R.string.settings_about_credits),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = TextSecondary
+                            )
                         }
                     }
                 }

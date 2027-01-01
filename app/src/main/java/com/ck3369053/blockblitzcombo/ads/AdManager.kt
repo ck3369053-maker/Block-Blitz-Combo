@@ -24,7 +24,7 @@ sealed interface RewardedAdState {
 }
 
 /**
- * Centralized Google AdMob manager handling Banner, Interstitial (every 3rd level),
+ * Centralized Google AdMob manager handling Banner, Interstitial (every 3rd game over),
  * and Rewarded ads cleanly with safe failure handling and test-mode switching.
  */
 class AdManager(

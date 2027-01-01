@@ -8,6 +8,7 @@ import com.ck3369053.blockblitzcombo.data.AppPreferences
 import com.ck3369053.blockblitzcombo.data.PreferencesRepository
 import com.ck3369053.blockblitzcombo.game.DailyMissionCatalog
 import com.ck3369053.blockblitzcombo.game.DailyMissionDefinition
+import com.ck3369053.blockblitzcombo.game.PowerUpType
 import com.ck3369053.blockblitzcombo.ui.theme.BlockThemeId
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -67,6 +68,13 @@ class MainViewModel(
         viewModelScope.launch {
             preferencesRepository.claimDailyMissionReward(multiplier)
             feedbackManager.onCelebration()
+        }
+    }
+
+    fun grantPowerUp(type: PowerUpType) {
+        viewModelScope.launch {
+            preferencesRepository.addPowerUp(type, 1)
+            feedbackManager.onMystery()
         }
     }
 

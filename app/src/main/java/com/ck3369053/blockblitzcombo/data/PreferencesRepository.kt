@@ -44,7 +44,7 @@ data class AppPreferences(
     }
 
     companion object {
-        const val DEFAULT_PRIVACY_URL = "https://example.com/block-blitz-privacy-policy"
+        const val DEFAULT_PRIVACY_URL = "https://ck3369053-maker.github.io/Block-Blitz-Combo/privacy-policy.html"
     }
 }
 

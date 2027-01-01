@@ -29,7 +29,7 @@ sealed interface RewardedAdState {
  */
 class AdManager(
     context: Context,
-    val isTestMode: Boolean = true
+    val isTestMode: Boolean = false
 ) {
     private val appContext = context.applicationContext
 
@@ -41,10 +41,10 @@ class AdManager(
         private const val TEST_INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712"
         private const val TEST_REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
 
-        // Replace with production AdMob unit IDs before Play Store release
-        private const val PROD_BANNER_ID = TEST_BANNER_ID
-        private const val PROD_INTERSTITIAL_ID = TEST_INTERSTITIAL_ID
-        private const val PROD_REWARDED_ID = TEST_REWARDED_ID
+        // Production AdMob ad unit IDs
+        private const val PROD_BANNER_ID = "ca-app-pub-4100990672727786/4310233213"
+        private const val PROD_INTERSTITIAL_ID = "ca-app-pub-4100990672727786/9699601743"
+        private const val PROD_REWARDED_ID = "ca-app-pub-4100990672727786/4880933064"
     }
 
     val bannerAdUnitId: String

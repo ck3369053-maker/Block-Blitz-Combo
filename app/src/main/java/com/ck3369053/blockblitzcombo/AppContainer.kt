@@ -13,5 +13,5 @@ class AppContainer(context: Context) {
 
     val preferencesRepository = PreferencesRepository(appContext)
     val feedbackManager = FeedbackManager(appContext)
-    val adManager = AdManager(appContext, isTestMode = true)
+    val adManager = AdManager(appContext, isTestMode = false)
 }
